@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CI/CD YAML Mastery — Complete Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0d;
+    --bg2: #111318;
+    --bg3: #181c23;
+    --surface: #1e232d;
+    --surface2: #252b38;
+    --border: #2a3040;
+    --border2: #374155;
+    --text: #e8ecf4;
+    --muted: #7a85a0;
+    --dim: #4a5568;
+    --accent: #4f8ef7;
+    --accent2: #7dd3a8;
+    --accent3: #f4a84a;
+    --accent4: #e0608a;
+    --accent5: #a78bfa;
+    --red: #f87171;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Instrument Sans', sans-serif;
+    --display: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.75; overflow-x: hidden; }
+  .shell { display: flex; min-height: 100vh; }
+  nav { width: 260px; flex-shrink: 0; background: var(--bg2); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 0 0 2rem; z-index: 100; }
+  nav::-webkit-scrollbar { width: 4px; }
+  nav::-webkit-scrollbar-track { background: transparent; }
+  nav::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .nav-logo { padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid var(--border); margin-bottom: 0.75rem; }
+  .nav-logo .logo-title { font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+  .nav-logo .logo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .nav-section { padding: 0.5rem 1.25rem 0.25rem; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-family: var(--display); }
+  nav a { display: flex; align-items: center; gap: 8px; padding: 6px 1.25rem; font-size: 13px; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; transition: all 0.15s; line-height: 1.4; }
+  nav a:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  nav a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(79,142,247,0.07); }
+  nav a .nav-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; opacity: 0.6; }
+  main { margin-left: 260px; flex: 1; max-width: 860px; padding: 3rem 3rem 6rem; }
+  h1 { font-family: var(--display); font-size: 2.4rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--text); margin-bottom: 0.75rem; }
+  h1 span { color: var(--accent); }
+  h2 { font-family: var(--display); font-size: 1.5rem; font-weight: 700; color: var(--text); margin: 3rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
+  h3 { font-family: var(--display); font-size: 1.05rem; font-weight: 600; color: var(--text); margin: 2rem 0 0.6rem; scroll-margin-top: 1rem; }
+  p { color: #b8c0d4; margin-bottom: 1rem; }
+  strong { color: var(--text); font-weight: 600; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .hero { background: linear-gradient(135deg, rgba(79,142,247,0.08) 0%, rgba(167,139,250,0.05) 100%); border: 1px solid var(--border2); border-radius: 12px; padding: 2rem 2.5rem; margin-bottom: 2.5rem; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(79,142,247,0.12) 0%, transparent 70%); pointer-events: none; }
+  .hero-badge { display: inline-block; background: rgba(79,142,247,0.15); border: 1px solid rgba(79,142,247,0.3); color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 99px; margin-bottom: 1rem; font-family: var(--display); }
+  .hero p { color: var(--muted); font-size: 15px; margin: 0; }
+  .code-wrap { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; margin: 1rem 0 1.5rem; overflow: hidden; }
+  .code-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .code-filename { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .code-filename::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent3); display: inline-block; }
+  .copy-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-size: 11px; font-family: var(--mono); padding: 4px 10px; border-radius: 5px; cursor: pointer; transition: all 0.15s; }
+  .copy-btn:hover { color: var(--text); border-color: var(--border2); }
+  .copy-btn.copied { color: var(--accent2); border-color: var(--accent2); }
+  pre { padding: 1.25rem 1.5rem; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.7; color: #c9d3e8; tab-size: 2; }
+  pre::-webkit-scrollbar { height: 4px; }
+  pre::-webkit-scrollbar-track { background: transparent; }
+  pre::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .y-key { color: #7dd3a8; }
+  .y-val { color: #fbbf60; }
+  .y-str { color: #f4a84a; }
+  .y-num { color: #a78bfa; }
+  .y-comment { color: #4a5568; font-style: italic; }
+  .y-action { color: #4f8ef7; }
+  .y-trigger { color: #e0608a; }
+  .y-secret { color: #f87171; }
+  code { font-family: var(--mono); font-size: 0.875em; background: var(--surface); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; color: var(--accent3); }
+  .annotated-code { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 1rem 0 1.5rem; }
+  .anno-code { border-right: 1px solid var(--border); overflow-x: auto; }
+  .anno-code pre { padding: 1.25rem; }
+  .anno-notes { padding: 1.25rem; display: flex; flex-direction: column; gap: 12px; }
+  .anno-note { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; }
+  .anno-note-key { font-family: var(--mono); font-size: 11px; color: var(--accent2); font-weight: 700; margin-bottom: 4px; }
+  .anno-note-text { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin: 0.75rem 0; overflow: hidden; }
+  .qa-q { padding: 14px 16px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; user-select: none; transition: background 0.15s; }
+  .qa-q:hover { background: var(--surface2); }
+  .qa-icon { width: 20px; height: 20px; background: rgba(244,168,74,0.15); border: 1px solid rgba(244,168,74,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--accent3); flex-shrink: 0; margin-top: 1px; font-family: var(--display); }
+  .qa-question { font-size: 13.5px; font-weight: 500; color: var(--text); flex: 1; }
+  .qa-chevron { color: var(--dim); font-size: 12px; transition: transform 0.2s; margin-top: 2px; }
+  .qa-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+  .qa-a-inner { padding: 14px 16px 16px 46px; font-size: 13.5px; color: var(--muted); line-height: 1.7; border-top: 1px solid var(--border); }
+  .qa-card.open .qa-chevron { transform: rotate(90deg); }
+  .qa-card.open .qa-a { max-height: 900px; }
+  .callout { border-radius: 8px; padding: 14px 16px; margin: 1rem 0; font-size: 13.5px; display: flex; gap: 12px; align-items: flex-start; }
+  .callout-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+  .callout p { margin: 0; font-size: 13.5px; }
+  .callout.tip { background: rgba(125,211,168,0.08); border: 1px solid rgba(125,211,168,0.2); }
+  .callout.tip .callout-icon { color: var(--accent2); }
+  .callout.tip p { color: #94c9b0; }
+  .callout.warn { background: rgba(244,168,74,0.08); border: 1px solid rgba(244,168,74,0.2); }
+  .callout.warn .callout-icon { color: var(--accent3); }
+  .callout.warn p { color: #c9a06a; }
+  .callout.info { background: rgba(79,142,247,0.08); border: 1px solid rgba(79,142,247,0.2); }
+  .callout.info .callout-icon { color: var(--accent); }
+  .callout.info p { color: #7aa8d8; }
+  .callout.danger { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); }
+  .callout.danger .callout-icon { color: var(--red); }
+  .callout.danger p { color: #d4888a; }
+  .compare-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 13.5px; }
+  .compare-table th { background: var(--surface); color: var(--text); font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; padding: 10px 14px; text-align: left; border-bottom: 2px solid var(--border2); }
+  .compare-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .compare-table td:first-child { color: var(--text); font-weight: 500; font-family: var(--mono); font-size: 12.5px; }
+  .tag-good { color: var(--accent2); font-weight: 600; }
+  .tag-warn { color: var(--accent3); font-weight: 600; }
+  .tag-bad { color: var(--red); font-weight: 600; }
+  .steps { list-style: none; margin: 1rem 0 1.5rem; counter-reset: steps; }
+  .steps li { counter-increment: steps; padding: 1rem 1rem 1rem 3rem; position: relative; border-left: 1px solid var(--border); margin-left: 18px; margin-bottom: 0.5rem; }
+  .steps li::before { content: counter(steps); position: absolute; left: -18px; top: 50%; transform: translateY(-50%); width: 35px; height: 35px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 12px; color: var(--accent); text-align: center; line-height: 35px; }
+  .steps li strong { color: var(--text); display: block; margin-bottom: 3px; }
+  .steps li p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; font-family: var(--display); margin-left: 6px; vertical-align: middle; }
+  .badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); border: 1px solid rgba(79,142,247,0.2); }
+  .badge-green { background: rgba(125,211,168,0.12); color: var(--accent2); border: 1px solid rgba(125,211,168,0.2); }
+  .badge-orange { background: rgba(244,168,74,0.12); color: var(--accent3); border: 1px solid rgba(244,168,74,0.2); }
+  .badge-red { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+  .badge-purple { background: rgba(167,139,250,0.12); color: var(--accent5); border: 1px solid rgba(167,139,250,0.2); }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0 1.5rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; transition: border-color 0.15s; }
+  .card:hover { border-color: var(--border2); }
+  .card-title { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--text); margin-bottom: 5px; display: flex; align-items: center; gap: 7px; }
+  .card-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .card p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.6; }
+  .deploy-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin: 1rem 0; }
+  .deploy-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .deploy-num { width: 32px; height: 32px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 14px; color: var(--accent); flex-shrink: 0; }
+  .deploy-title { font-family: var(--display); font-weight: 700; font-size: 1.05rem; color: var(--text); }
+  .deploy-subtitle { font-size: 12.5px; color: var(--muted); }
+  .runner-diagram { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin: 1rem 0 1.5rem; display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; }
+  .runner-box { background: var(--surface); border: 1px solid var(--border2); border-radius: 8px; padding: 1rem; text-align: center; }
+  .runner-box-title { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--text); margin-bottom: 4px; }
+  .runner-box-sub { font-size: 11.5px; color: var(--muted); }
+  .runner-arrow { text-align: center; color: var(--dim); font-size: 18px; }
+  .section-intro { background: var(--bg2); border-left: 3px solid var(--accent); padding: 1rem 1.25rem; margin: 1.5rem 0; border-radius: 0 8px 8px 0; }
+  .section-intro p { margin: 0; font-size: 14px; color: var(--muted); }
+  .pill-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .pill-tab { padding: 6px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--border2); background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.15s; font-family: var(--display); }
+  .pill-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .pill-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .checklist { list-style: none; margin: 0.75rem 0; }
+  .checklist li { padding: 5px 0; display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: var(--muted); }
+  .checklist li::before { content: '✓'; color: var(--accent2); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .checklist li.bad::before { content: '✗'; color: var(--red); }
+  .checklist li.warn::before { content: '⚠'; color: var(--accent3); }
+  @media (max-width: 900px) {
+    nav { width: 220px; }
+    main { margin-left: 220px; padding: 2rem 1.5rem 4rem; }
+    .annotated-code { grid-template-columns: 1fr; }
+    .anno-code { border-right: none; border-bottom: 1px solid var(--border); }
+    .card-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 1.8rem; }
+  }
+  @media (max-width: 660px) {
+    nav { display: none; }
+    main { margin-left: 0; padding: 1.5rem 1.25rem 4rem; }
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav id="sidebar">
+  <div class="nav-logo">
+    <div class="logo-title">CI/CD Mastery</div>
+    <div class="logo-sub">Complete Field Guide</div>
+  </div>
+  <div class="nav-section">Foundations</div>
+  <a href="#anatomy" class="active"><span class="nav-dot"></span>Anatomy of a YAML file</a>
+  <a href="#names"><span class="nav-dot"></span>Names — fixed vs yours</a>
+  <a href="#triggers"><span class="nav-dot"></span>Triggers (on:)</a>
+  <a href="#jobs"><span class="nav-dot"></span>Jobs &amp; parallelism</a>
+  <a href="#steps"><span class="nav-dot"></span>Steps — run vs uses</a>
+  <a href="#actions"><span class="nav-dot"></span>Where do actions come from?</a>
+  <a href="#checkout"><span class="nav-dot"></span>checkout — the big question</a>
+  <a href="#context"><span class="nav-dot"></span>Context &amp; expressions</a>
+  <a href="#secrets"><span class="nav-dot"></span>Secrets &amp; env vars</a>
+  <div class="nav-section">Runners</div>
+  <a href="#runners"><span class="nav-dot"></span>GitHub-hosted vs self-hosted</a>
+  <a href="#selfhosted"><span class="nav-dot"></span>Self-hosted: full setup</a>
+  <div class="nav-section">Full Examples</div>
+  <a href="#minimal"><span class="nav-dot"></span>Minimal CI — Node.js</a>
+  <a href="#full-ci"><span class="nav-dot"></span>Full CI/CD with Docker</a>
+  <div class="nav-section">Deployment</div>
+  <a href="#deploy-methods"><span class="nav-dot"></span>All deployment methods</a>
+  <div class="nav-section">Confidence</div>
+  <a href="#common-errors"><span class="nav-dot"></span>Common errors &amp; fixes</a>
+  <a href="#mental-model"><span class="nav-dot"></span>Mental model to write fresh</a>
+  <a href="#qa"><span class="nav-dot"></span>Every question answered</a>
+</nav>
+
+<main id="main-content">
+
+  <div class="hero">
+    <div class="hero-badge">Complete Field Guide</div>
+    <h1>Writing CI/CD <span>YAML</span><br>from Zero to Confident</h1>
+    <p>Every key, every concept, every "where did that come from" question — answered plainly. No fluff, no assumed knowledge. By the end of this page you will write workflows from scratch and explain exactly why every line exists.</p>
+  </div>
+
+  <h2 id="anatomy">The anatomy of a GitHub Actions YAML file</h2>
+
+  <div class="section-intro">
+    <p>A GitHub Actions workflow is just a <strong>YAML file</strong> you place inside <code>.github/workflows/</code> in your repo. GitHub watches that folder and runs whatever it finds. The file has exactly four top-level keys you need.</p>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">.github/workflows/ci.yml</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-comment"># ① Display name — shows in GitHub UI, completely optional</span>
+<span class="y-key">name</span>: My CI Pipeline
+
+<span class="y-comment"># ② WHEN does this pipeline run? (required)</span>
+<span class="y-trigger">on</span>:
+  <span class="y-key">push</span>:
+    <span class="y-key">branches</span>: [<span class="y-str">main</span>]
+
+<span class="y-comment"># ③ WHAT runs? One or more jobs (required)</span>
+<span class="y-key">jobs</span>:
+
+  <span class="y-comment"># ④ Job ID — you name this. Not a keyword. Your choice.</span>
+  <span class="y-key">build</span>:
+
+    <span class="y-comment"># ⑤ WHERE does it run? Which machine?</span>
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+
+    <span class="y-comment"># ⑥ WHAT steps to execute, one by one</span>
+    <span class="y-key">steps</span>:
+      - <span class="y-key">name</span>: <span class="y-val">Say hello</span>
+        <span class="y-key">run</span>: <span class="y-val">echo "Pipeline is running!"</span></pre>
+  </div>
+
+  <div class="card-grid">
+    <div class="card"><div class="card-title"><span class="card-dot" style="background:var(--accent4)"></span>name:</div><p>Optional display name. GitHub uses this in the Actions UI. Call it anything or skip it entirely.</p></div>
+    <div class="card"><div class="card-title"><span class="card-dot" style="background:var(--accent4)"></span>on:</div><p>The trigger. What event causes this file to run. This key is required.</p></div>
+    <div class="card"><div class="card-title"><span class="card-dot" style="background:var(--accent4)"></span>jobs:</div><p>A map of all jobs. Each key under here is a job ID that YOU invent. Not predefined.</p></div>
+    <div class="card"><div class="card-title"><span class="card-dot" style="background:var(--accent4)"></span>runs-on:</div><p>The machine type. GitHub spins a fresh VM. Or point to your own server.</p></div>
+  </div>
+
+  <h2 id="names">Names — what you invent vs what is fixed</h2>
+
+  <p>This is the biggest source of confusion. Some words are <strong>reserved keywords</strong> GitHub must see exactly as written. Others are <strong>completely your own names</strong>. Here is the full breakdown:</p>
+
+  <table class="compare-table">
+    <thead><tr><th>Word in YAML</th><th>Fixed or yours?</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>name:</td><td class="tag-warn">Fixed key, your value</td><td>GitHub reads the key <code>name</code>. The value ("My Pipeline") is yours.</td></tr>
+      <tr><td>on:</td><td class="tag-bad">Fully fixed</td><td>GitHub must see exactly <code>on:</code> to find the trigger section. Cannot change.</td></tr>
+      <tr><td>jobs:</td><td class="tag-bad">Fully fixed</td><td>GitHub must see exactly <code>jobs:</code>. Cannot change.</td></tr>
+      <tr><td>build: / test: / deploy:</td><td class="tag-good">Completely yours</td><td>These are job IDs. You name them. Could be <code>banana:</code> if you want. Just labels.</td></tr>
+      <tr><td>runs-on:</td><td class="tag-bad">Fully fixed</td><td>GitHub reads this key to know which runner to use. Cannot change.</td></tr>
+      <tr><td>steps:</td><td class="tag-bad">Fully fixed</td><td>GitHub reads this to find the list of steps. Cannot change.</td></tr>
+      <tr><td>- name: "Run tests"</td><td class="tag-warn">Fixed key, your value</td><td><code>name</code> is the key GitHub shows in the UI. "Run tests" is your description of that step.</td></tr>
+      <tr><td>run:</td><td class="tag-bad">Fully fixed</td><td>Tells GitHub "execute this shell command". Cannot change.</td></tr>
+      <tr><td>uses:</td><td class="tag-bad">Fully fixed</td><td>Tells GitHub "use a pre-built action". Cannot change.</td></tr>
+      <tr><td>needs:</td><td class="tag-bad">Fully fixed</td><td>Declares job dependencies. Cannot change. Its value references your job IDs.</td></tr>
+      <tr><td>with:</td><td class="tag-bad">Fully fixed</td><td>Passes inputs to an action. Cannot change. The input names inside it depend on the action.</td></tr>
+      <tr><td>env:</td><td class="tag-bad">Fully fixed</td><td>Sets environment variables. Cannot change. The variable names inside it are yours.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <p><strong>Simple rule:</strong> If it is a structural YAML keyword (on, jobs, steps, run, uses, runs-on, needs, with, env) — it is fixed. If it follows a fixed key as an identifier (job names, step names, variable names) — it is yours to name.</p>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)">
+      <div class="qa-icon">?</div>
+      <div class="qa-question">Why do people name their job "test"? Is that a special keyword?</div>
+      <div class="qa-chevron">▶</div>
+    </div>
+    <div class="qa-a">
+      <div class="qa-a-inner">No. <code>test</code> is not a keyword. It is just the most natural name when the job runs tests. You could call it <code>run-tests</code>, <code>verify</code>, <code>check</code>, or <code>potato</code> — GitHub does not care. The only time the job ID matters is when you reference it in <code>needs:</code>. Convention: short, lowercase, hyphenated names that describe what the job does.</div>
+    </div>
+  </div>
+
+  <h2 id="triggers">Triggers — the <code>on:</code> key</h2>
+
+  <p>The <code>on:</code> key tells GitHub: run this workflow whenever X happens. Here are every trigger you will actually use:</p>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">all common triggers</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-comment"># Run on every push to main or develop</span>
+<span class="y-trigger">on</span>:
+  <span class="y-key">push</span>:
+    <span class="y-key">branches</span>: [<span class="y-str">main</span>, <span class="y-str">develop</span>]
+
+<span class="y-comment"># Run when a PR is opened or updated targeting main</span>
+<span class="y-trigger">on</span>:
+  <span class="y-key">pull_request</span>:
+    <span class="y-key">branches</span>: [<span class="y-str">main</span>]
+
+<span class="y-comment"># Run manually — adds a "Run workflow" button in GitHub UI</span>
+<span class="y-trigger">on</span>:
+  <span class="y-key">workflow_dispatch</span>:
+
+<span class="y-comment"># Run on a schedule — every day at 8am UTC (cron syntax)</span>
+<span class="y-trigger">on</span>:
+  <span class="y-key">schedule</span>:
+    - <span class="y-key">cron</span>: <span class="y-str">'0 8 * * *'</span>
+
+<span class="y-comment"># When a GitHub Release is published</span>
+<span class="y-trigger">on</span>:
+  <span class="y-key">release</span>:
+    <span class="y-key">types</span>: [<span class="y-val">published</span>]
+
+<span class="y-comment"># Multiple triggers at once — all valid</span>
+<span class="y-trigger">on</span>:
+  <span class="y-key">push</span>:
+    <span class="y-key">branches</span>: [<span class="y-str">main</span>]
+  <span class="y-key">pull_request</span>:
+    <span class="y-key">branches</span>: [<span class="y-str">main</span>]
+  <span class="y-key">workflow_dispatch</span>:</pre>
+  </div>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ</span>
+    <p><strong>Most common real-world setup:</strong> Use <code>push</code> on <code>main</code> for deployments and <code>pull_request</code> on <code>main</code> for CI checks. Every PR gets tested before merge. Every merge triggers a deploy.</p>
+  </div>
+
+  <h2 id="jobs">Jobs and parallelism</h2>
+
+  <p>A job is an isolated environment — its own VM, its own filesystem. By default, all jobs in a workflow run <strong>at the same time in parallel</strong>. If you need sequential order, use <code>needs:</code>.</p>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">parallel vs sequential jobs</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-key">jobs</span>:
+
+  <span class="y-comment"># These two run AT THE SAME TIME (parallel by default)</span>
+  <span class="y-key">lint</span>:
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">steps</span>:
+      - <span class="y-key">run</span>: <span class="y-val">echo "linting..."</span>
+
+  <span class="y-key">test</span>:
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">steps</span>:
+      - <span class="y-key">run</span>: <span class="y-val">echo "testing..."</span>
+
+  <span class="y-comment"># This waits for BOTH lint AND test to pass first</span>
+  <span class="y-key">deploy</span>:
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">needs</span>: [<span class="y-val">lint</span>, <span class="y-val">test</span>]   <span class="y-comment"># references the job IDs above</span>
+    <span class="y-key">steps</span>:
+      - <span class="y-key">run</span>: <span class="y-val">echo "deploying..."</span></pre>
+  </div>
+
+  <div class="card-grid">
+    <div class="card"><div class="card-title"><span class="card-dot" style="background:var(--accent2)"></span>Why parallel by default?</div><p>Lint and tests have no reason to wait for each other. Running them simultaneously halves total pipeline time.</p></div>
+    <div class="card"><div class="card-title"><span class="card-dot" style="background:var(--accent3)"></span>Why needs: for deploy?</div><p>You do not want to deploy broken code. <code>needs:</code> creates a hard gate — if lint or test fails, deploy never starts.</p></div>
+  </div>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠</span>
+    <p><strong>Each job is a completely fresh machine.</strong> Files created in one job are NOT available in another job. If your build job produces an artifact that your deploy job needs, use <code>actions/upload-artifact</code> to save it and <code>actions/download-artifact</code> to retrieve it in the next job.</p>
+  </div>
+
+  <h2 id="steps">Steps — <code>run</code> vs <code>uses</code></h2>
+
+  <p>Inside a job, steps run sequentially on the same machine. Each step is either a shell command (<code>run:</code>) or a pre-built action (<code>uses:</code>). That is the complete distinction.</p>
+
+  <div class="annotated-code">
+    <div class="anno-code">
+      <pre><span class="y-key">steps</span>:
+
+  <span class="y-comment"># uses: — runs a pre-built action</span>
+  - <span class="y-key">name</span>: <span class="y-val">Checkout code</span>
+    <span class="y-action">uses</span>: <span class="y-val">actions/checkout@v4</span>
+
+  - <span class="y-key">name</span>: <span class="y-val">Setup Node</span>
+    <span class="y-action">uses</span>: <span class="y-val">actions/setup-node@v4</span>
+    <span class="y-key">with</span>:
+      <span class="y-key">node-version</span>: <span class="y-str">'20'</span>
+      <span class="y-key">cache</span>: <span class="y-str">'npm'</span>
+
+  <span class="y-comment"># run: — executes shell commands</span>
+  - <span class="y-key">name</span>: <span class="y-val">Install dependencies</span>
+    <span class="y-key">run</span>: <span class="y-val">npm ci</span>
+
+  - <span class="y-key">name</span>: <span class="y-val">Run tests</span>
+    <span class="y-key">run</span>: <span class="y-val">npm test</span>
+
+  - <span class="y-key">name</span>: <span class="y-val">Multi-line script</span>
+    <span class="y-key">run</span>: |
+      <span class="y-val">echo "Building..."</span>
+      <span class="y-val">npm run build</span>
+      <span class="y-val">echo "Done"</span></pre>
+    </div>
+    <div class="anno-notes">
+      <div class="anno-note">
+        <div class="anno-note-key">uses: actions/checkout@v4</div>
+        <div class="anno-note-text">Runs someone else's packaged action. <code>@v4</code> is the version. The code lives at github.com/actions/checkout. You are calling it like a function.</div>
+      </div>
+      <div class="anno-note">
+        <div class="anno-note-key">with:</div>
+        <div class="anno-note-text">Passes named inputs to the action. What inputs exist depends on that action's documentation. <code>node-version</code> and <code>cache</code> are defined by setup-node.</div>
+      </div>
+      <div class="anno-note">
+        <div class="anno-note-key">run: npm ci</div>
+        <div class="anno-note-text">Runs that shell command on the Ubuntu machine. Exactly like typing it in a terminal. <code>npm ci</code> is faster than npm install — it uses the lockfile exactly.</div>
+      </div>
+      <div class="anno-note">
+        <div class="anno-note-key">run: |</div>
+        <div class="anno-note-text">The pipe character <code>|</code> starts a multi-line block in YAML. Everything indented after it is one bash script.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="actions">Where do actions come from?</h2>
+
+  <div class="section-intro">
+    <p>When you write <code>uses: actions/checkout@v4</code> — what is that exactly? Where does the code live? Who wrote it?</p>
+  </div>
+
+  <p>Actions are just <strong>GitHub repositories</strong> that contain reusable pipeline code. The format is always <code>owner/repo@version</code>.</p>
+
+  <table class="compare-table">
+    <thead><tr><th>Action</th><th>Owner</th><th>What it does</th><th>Written by</th></tr></thead>
+    <tbody>
+      <tr><td>actions/checkout@v4</td><td><code>actions</code></td><td>Clones your repo onto the runner</td><td>GitHub (official)</td></tr>
+      <tr><td>actions/setup-node@v4</td><td><code>actions</code></td><td>Installs Node.js on the runner</td><td>GitHub (official)</td></tr>
+      <tr><td>docker/build-push-action@v5</td><td><code>docker</code></td><td>Builds and pushes Docker images</td><td>Docker Inc. (official)</td></tr>
+      <tr><td>appleboy/ssh-action@v1</td><td><code>appleboy</code></td><td>SSHes into a server and runs commands</td><td>Community contributor</td></tr>
+      <tr><td>your-org/your-action@v1</td><td>You</td><td>Whatever you build</td><td>You can write your own</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <p>Browse thousands of actions at <strong>github.com/marketplace/actions</strong>. Search "deploy SSH", "build docker", "notify slack" — someone has almost certainly already written what you need.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="callout-icon">⚡</span>
+    <p><strong>Always pin to a version tag.</strong> Write <code>actions/checkout@v4</code> NOT <code>actions/checkout@main</code>. If someone compromises the action at HEAD, your pipeline runs their code with full access to your secrets. Version tags are safe.</p>
+  </div>
+
+  <h2 id="checkout">The checkout action — the single most asked question</h2>
+
+  <div class="section-intro">
+    <p>"Why do I need checkout? Is the code not already there?" — This trips up almost every beginner. Here is exactly what is happening.</p>
+  </div>
+
+  <p>When GitHub spins up a runner for your job, it is a <strong>completely blank Ubuntu VM</strong>. There is no code on it. It has never seen your repo. It is a fresh machine that was just provisioned seconds ago.</p>
+
+  <p><code>actions/checkout@v4</code> runs <code>git clone</code> of your repository onto that blank machine. Without it, your next steps like <code>npm install</code> fail because there is no <code>package.json</code> — the files simply do not exist yet.</p>
+
+  <div class="card-grid">
+    <div class="card"><div class="card-title">Without checkout</div><p>Runner starts → blank machine → <code>npm install</code> → <span style="color:var(--red)">ERROR: no package.json found</span></p></div>
+    <div class="card"><div class="card-title">With checkout</div><p>Runner starts → blank machine → <code>checkout</code> clones repo → your files exist → <code>npm install</code> works</p></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)">
+      <div class="qa-icon">?</div>
+      <div class="qa-question">Do I always need checkout as the first step?</div>
+      <div class="qa-chevron">▶</div>
+    </div>
+    <div class="qa-a">
+      <div class="qa-a-inner">Almost always yes, but technically no. If your job never touches your repo code (e.g., a job that only sends a Slack notification or triggers another service), you do not need it. But any job that installs dependencies, runs tests, reads config files, or builds anything — needs checkout. Put it as the very first step, always.</div>
+    </div>
+  </div>
+
+  <h2 id="context">Context and expressions — <code>${{ }}</code></h2>
+
+  <p>Those double curly brackets are GitHub's templating system. They inject dynamic values into your YAML at runtime.</p>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">context expression examples</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-key">steps</span>:
+  - <span class="y-key">name</span>: <span class="y-val">Print useful values</span>
+    <span class="y-key">run</span>: |
+      <span class="y-comment"># The commit SHA that triggered this run</span>
+      echo <span class="y-str">"Commit: ${{ github.sha }}"</span>
+
+      <span class="y-comment"># The branch or tag name</span>
+      echo <span class="y-str">"Branch: ${{ github.ref_name }}"</span>
+
+      <span class="y-comment"># Who triggered this run</span>
+      echo <span class="y-str">"Triggered by: ${{ github.actor }}"</span>
+
+      <span class="y-comment"># The repo name e.g. "myorg/myapp"</span>
+      echo <span class="y-str">"Repo: ${{ github.repository }}"</span>
+
+      <span class="y-comment"># A secret from Settings → Secrets</span>
+      echo <span class="y-str">"Token: ${{ secrets.MY_TOKEN }}"</span>
+
+      <span class="y-comment"># Output from a step with id: version-step</span>
+      echo <span class="y-str">"Version: ${{ steps.version-step.outputs.version }}"</span></pre>
+  </div>
+
+  <table class="compare-table">
+    <thead><tr><th>Context</th><th>Contains</th><th>Common use</th></tr></thead>
+    <tbody>
+      <tr><td>github.*</td><td>Info about the event and repo</td><td>Tag Docker images with <code>github.sha</code>, check branch with <code>github.ref_name</code></td></tr>
+      <tr><td>secrets.*</td><td>Values from Settings → Secrets</td><td>API keys, SSH keys, passwords — anything sensitive</td></tr>
+      <tr><td>env.*</td><td>Environment variables you set</td><td>Share non-sensitive config between steps</td></tr>
+      <tr><td>steps.ID.outputs.*</td><td>Outputs from named steps</td><td>Pass a generated value from one step to the next</td></tr>
+      <tr><td>runner.*</td><td>Info about the machine</td><td>Debug OS type, architecture</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="secrets">Secrets and environment variables</h2>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">secrets and env vars — all levels</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-key">jobs</span>:
+  <span class="y-key">deploy</span>:
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+
+    <span class="y-comment"># Job-level env — available to ALL steps in this job</span>
+    <span class="y-key">env</span>:
+      <span class="y-key">APP_ENV</span>: <span class="y-val">production</span>
+      <span class="y-key">NODE_ENV</span>: <span class="y-val">production</span>
+
+    <span class="y-key">steps</span>:
+      - <span class="y-key">name</span>: <span class="y-val">Deploy</span>
+        <span class="y-comment"># Step-level env — only available to THIS step</span>
+        <span class="y-key">env</span>:
+          <span class="y-key">DATABASE_URL</span>: <span class="y-secret">${{ secrets.DATABASE_URL }}</span>
+          <span class="y-key">API_KEY</span>: <span class="y-secret">${{ secrets.API_KEY }}</span>
+        <span class="y-key">run</span>: |
+          echo <span class="y-str">"Deploying to $APP_ENV"</span>
+          <span class="y-comment"># In shell, access env vars with $VAR_NAME</span>
+          ./deploy.sh --db <span class="y-str">"$DATABASE_URL"</span></pre>
+  </div>
+
+  <div class="card-grid">
+    <div class="card"><div class="card-title"><span class="card-dot" style="background:var(--red)"></span>How to add a Secret</div><p>Repo → Settings → Secrets and variables → Actions → New repository secret. Give it a name and value. GitHub encrypts it at rest.</p></div>
+    <div class="card"><div class="card-title"><span class="card-dot" style="background:var(--accent2)"></span>Secrets are masked in logs</div><p>If a secret value appears in any log output, GitHub automatically replaces it with <code>***</code>. You cannot accidentally leak a token in a build log.</p></div>
+  </div>
+
+  <h2 id="runners">GitHub-hosted vs self-hosted runners</h2>
+
+  <div class="section-intro">
+    <p>A runner is the machine (physical or virtual) that runs your jobs. You have two options and each solves different problems.</p>
+  </div>
+
+  <div class="runner-diagram">
+    <div class="runner-box">
+      <div class="runner-box-title">GitHub-hosted</div>
+      <div class="runner-box-sub">ubuntu-latest<br>windows-latest<br>macos-latest</div>
+    </div>
+    <div class="runner-arrow">vs</div>
+    <div class="runner-box">
+      <div class="runner-box-title">Self-hosted</div>
+      <div class="runner-box-sub">Your own server<br>Your own VM<br>Your own laptop</div>
+    </div>
+  </div>
+
+  <table class="compare-table">
+    <thead><tr><th>Aspect</th><th>GitHub-hosted</th><th>Self-hosted</th></tr></thead>
+    <tbody>
+      <tr><td>Setup effort</td><td class="tag-good">Zero — just write runs-on: ubuntu-latest</td><td class="tag-warn">You install the runner agent yourself</td></tr>
+      <tr><td>Cost</td><td class="tag-warn">Free tier: 2000 min/month (public repos: free)</td><td class="tag-good">Free if you already have a server</td></tr>
+      <tr><td>Machine persistence</td><td class="tag-bad">Destroyed after each job — clean slate every time</td><td class="tag-good">Persistent — files, Docker cache survive between runs</td></tr>
+      <tr><td>Speed</td><td class="tag-warn">Standard GitHub infrastructure</td><td class="tag-good">As fast as your server hardware</td></tr>
+      <tr><td>Private network access</td><td class="tag-bad">Internet only — cannot reach internal services</td><td class="tag-good">Full access to your private DB, internal APIs</td></tr>
+      <tr><td>Custom software</td><td class="tag-warn">Install at runtime each run (slow)</td><td class="tag-good">Install permanently once</td></tr>
+      <tr><td>Best for</td><td>Most projects — start here</td><td>Private networks, GPU workloads, cost savings at scale</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="selfhosted">Self-hosted runner — complete setup from scratch</h2>
+
+  <div class="section-intro">
+    <p>A self-hosted runner is a program you install on any machine you own. It connects out to GitHub, listens for jobs, runs them, and reports results back. Your server calls GitHub — GitHub never calls into your server. Here is the full setup.</p>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong>Go to: repo → Settings → Actions → Runners → New self-hosted runner</strong>
+      <p>GitHub shows a page with download and configure commands tailored to your OS. It generates a one-hour registration token automatically.</p>
+    </li>
+    <li>
+      <strong>On your server, download and configure the runner agent</strong>
+      <p>GitHub gives you the exact commands. Here is what they look like on Linux:</p>
+    </li>
+  </ol>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">terminal — run these on your server</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-comment"># Download the runner package (GitHub shows the exact current URL)</span>
+mkdir actions-runner && cd actions-runner
+curl -o actions-runner-linux-x64.tar.gz -L https://github.com/actions/runner/releases/download/...
+tar xzf ./actions-runner-linux-x64.tar.gz
+
+<span class="y-comment"># Configure it — GitHub gives you your exact registration token</span>
+./config.sh --url https://github.com/YOUR_ORG/YOUR_REPO \
+            --token YOUR_REGISTRATION_TOKEN
+
+<span class="y-comment"># Install as a background service so it survives server reboots</span>
+sudo ./svc.sh install
+sudo ./svc.sh start
+
+<span class="y-comment"># Verify it is running</span>
+sudo ./svc.sh status</pre>
+  </div>
+
+  <ol class="steps" start="3">
+    <li>
+      <strong>In your YAML, use <code>runs-on: self-hosted</code></strong>
+      <p>Or use labels you assigned during setup to pick a specific machine.</p>
+    </li>
+  </ol>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">workflow using your self-hosted runner</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-key">jobs</span>:
+  <span class="y-key">build</span>:
+    <span class="y-comment"># Points to any machine with the self-hosted runner installed</span>
+    <span class="y-key">runs-on</span>: <span class="y-val">self-hosted</span>
+
+    <span class="y-comment"># Or use labels assigned during setup to target a specific machine</span>
+    <span class="y-comment"># runs-on: [self-hosted, linux, production]</span></pre>
+  </div>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <p><strong>What is actually happening:</strong> The runner agent on your server maintains a long-polling connection to GitHub's API. When you push code, GitHub assigns the job to a runner. Your server's agent picks it up, executes the steps locally, streams logs back to GitHub, and reports pass or fail. GitHub never opens a connection into your server — your server reaches out to GitHub.</p>
+  </div>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠</span>
+    <p><strong>Security:</strong> Do not use self-hosted runners on public repos. Anyone can fork your repo and open a PR that runs arbitrary code on your machine. Self-hosted runners are for private repos only.</p>
+  </div>
+
+  <h2 id="minimal">Full minimal CI pipeline — Node.js</h2>
+
+  <p>A complete, working pipeline. Read every single line — they are all concepts you now understand.</p>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">.github/workflows/ci.yml</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-comment"># Your choice of display name</span>
+<span class="y-key">name</span>: CI
+
+<span class="y-comment"># Run on pushes to main AND on pull requests targeting main</span>
+<span class="y-trigger">on</span>:
+  <span class="y-key">push</span>:
+    <span class="y-key">branches</span>: [<span class="y-str">main</span>]
+  <span class="y-key">pull_request</span>:
+    <span class="y-key">branches</span>: [<span class="y-str">main</span>]
+
+<span class="y-key">jobs</span>:
+
+  <span class="y-comment"># "test" is your name — not a keyword</span>
+  <span class="y-key">test</span>:
+    <span class="y-key">name</span>: <span class="y-val">Run tests</span>        <span class="y-comment"># optional display name in UI</span>
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+
+    <span class="y-key">steps</span>:
+
+      <span class="y-comment"># Step 1: clone the repo onto this blank machine</span>
+      - <span class="y-key">name</span>: <span class="y-val">Checkout code</span>
+        <span class="y-action">uses</span>: <span class="y-val">actions/checkout@v4</span>
+
+      <span class="y-comment"># Step 2: install Node.js — machine has none by default</span>
+      - <span class="y-key">name</span>: <span class="y-val">Set up Node.js</span>
+        <span class="y-action">uses</span>: <span class="y-val">actions/setup-node@v4</span>
+        <span class="y-key">with</span>:
+          <span class="y-key">node-version</span>: <span class="y-str">'20'</span>
+          <span class="y-key">cache</span>: <span class="y-str">'npm'</span>    <span class="y-comment"># caches node_modules — faster on repeat runs</span>
+
+      <span class="y-comment"># Step 3: install project dependencies from lockfile</span>
+      - <span class="y-key">name</span>: <span class="y-val">Install dependencies</span>
+        <span class="y-key">run</span>: <span class="y-val">npm ci</span>   <span class="y-comment"># ci = clean install, faster, respects lockfile exactly</span>
+
+      <span class="y-comment"># Step 4: run linter — fast check, catches style/syntax issues</span>
+      - <span class="y-key">name</span>: <span class="y-val">Lint</span>
+        <span class="y-key">run</span>: <span class="y-val">npm run lint</span>
+
+      <span class="y-comment"># Step 5: run your actual test suite</span>
+      - <span class="y-key">name</span>: <span class="y-val">Run tests</span>
+        <span class="y-key">run</span>: <span class="y-val">npm test</span>
+
+      <span class="y-comment"># Step 6: build the app</span>
+      - <span class="y-key">name</span>: <span class="y-val">Build</span>
+        <span class="y-key">run</span>: <span class="y-val">npm run build</span></pre>
+  </div>
+
+  <h2 id="full-ci">Full CI/CD pipeline with Docker build and deploy</h2>
+
+  <p>The real thing. Three jobs: test, build Docker image and push to registry, then deploy to a server over SSH.</p>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">.github/workflows/cicd.yml</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <pre><span class="y-key">name</span>: CI/CD Pipeline
+
+<span class="y-trigger">on</span>:
+  <span class="y-key">push</span>:
+    <span class="y-key">branches</span>: [<span class="y-str">main</span>]
+
+<span class="y-key">jobs</span>:
+
+  <span class="y-comment">############################################</span>
+  <span class="y-comment"># JOB 1 — Tests. If this fails, nothing else runs.</span>
+  <span class="y-comment">############################################</span>
+  <span class="y-key">test</span>:
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">steps</span>:
+      - <span class="y-action">uses</span>: <span class="y-val">actions/checkout@v4</span>
+      - <span class="y-action">uses</span>: <span class="y-val">actions/setup-node@v4</span>
+        <span class="y-key">with</span>:
+          <span class="y-key">node-version</span>: <span class="y-str">'20'</span>
+          <span class="y-key">cache</span>: <span class="y-str">'npm'</span>
+      - <span class="y-key">run</span>: <span class="y-val">npm ci</span>
+      - <span class="y-key">run</span>: <span class="y-val">npm test</span>
+
+  <span class="y-comment">############################################</span>
+  <span class="y-comment"># JOB 2 — Build Docker image, push to registry.</span>
+  <span class="y-comment">############################################</span>
+  <span class="y-key">build</span>:
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">needs</span>: <span class="y-val">test</span>   <span class="y-comment"># waits for test job to pass first</span>
+
+    <span class="y-key">steps</span>:
+      - <span class="y-action">uses</span>: <span class="y-val">actions/checkout@v4</span>
+
+      <span class="y-comment"># Log in to GitHub Container Registry</span>
+      <span class="y-comment"># GITHUB_TOKEN is created automatically — no setup needed</span>
+      - <span class="y-key">name</span>: <span class="y-val">Log in to registry</span>
+        <span class="y-action">uses</span>: <span class="y-val">docker/login-action@v3</span>
+        <span class="y-key">with</span>:
+          <span class="y-key">registry</span>: <span class="y-val">ghcr.io</span>
+          <span class="y-key">username</span>: <span class="y-secret">${{ github.actor }}</span>
+          <span class="y-key">password</span>: <span class="y-secret">${{ secrets.GITHUB_TOKEN }}</span>
+
+      <span class="y-comment"># Build and push</span>
+      <span class="y-comment"># Image tagged with both :latest and the commit SHA</span>
+      - <span class="y-key">name</span>: <span class="y-val">Build and push</span>
+        <span class="y-action">uses</span>: <span class="y-val">docker/build-push-action@v5</span>
+        <span class="y-key">with</span>:
+          <span class="y-key">context</span>: <span class="y-val">.</span>
+          <span class="y-key">push</span>: <span class="y-num">true</span>
+          <span class="y-key">tags</span>: |
+            <span class="y-val">ghcr.io/${{ github.repository }}:latest</span>
+            <span class="y-val">ghcr.io/${{ github.repository }}:${{ github.sha }}</span>
+
+  <span class="y-comment">############################################</span>
+  <span class="y-comment"># JOB 3 — Deploy to server via SSH.</span>
+  <span class="y-comment">############################################</span>
+  <span class="y-key">deploy</span>:
+    <span class="y-key">runs-on</span>: <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">needs</span>: <span class="y-val">build</span>   <span class="y-comment"># waits for build job</span>
+
+    <span class="y-key">steps</span>:
+      - <span class="y-key">name</span>: <span class="y-val">Deploy via SSH</span>
+        <span class="y-action">uses</span>: <span class="y-val">appleboy/ssh-action@v1</span>
+        <span class="y-key">with</span>:
+          <span class="y-key">host</span>: <span class="y-secret">${{ secrets.SERVER_HOST }}</span>      <span class="y-comment"># your server IP or hostname</span>
+          <span class="y-key">username</span>: <span class="y-secret">${{ secrets.SERVER_USER }}</span>   <span class="y-comment"># SSH login username</span>
+          <span class="y-key">key</span>: <span class="y-secret">${{ secrets.SSH_PRIVATE_KEY }}</span>  <span class="y-comment"># your private key stored in secrets</span>
+          <span class="y-key">script</span>: |
+            <span class="y-comment"># Pull latest image from registry</span>
+            docker pull ghcr.io/<span class="y-secret">${{ github.repository }}</span>:latest
+
+            <span class="y-comment"># Stop and remove the old container</span>
+            <span class="y-comment"># || true = do not fail if no container is running yet</span>
+            docker stop myapp || true
+            docker rm myapp || true
+
+            <span class="y-comment"># Start new container</span>
+            docker run -d \
+              --name myapp \
+              -p 80:3000 \
+              --env-file /etc/myapp/.env \
+              --restart unless-stopped \
+              ghcr.io/<span class="y-secret">${{ github.repository }}</span>:latest</pre>
+  </div>
+
+  <h2 id="deploy-methods">All deployment methods — which to choose</h2>
+
+  <div class="pill-tabs">
+    <div class="pill-tab active" onclick="switchTab('tab-ssh', this)">SSH to VM</div>
+    <div class="pill-tab" onclick="switchTab('tab-runner', this)">Self-hosted runner</div>
+    <div class="pill-tab" onclick="switchTab('tab-compose', this)">Docker Compose</div>
+    <div class="pill-tab" onclick="switchTab('tab-watchtower', this)">Watchtower</div>
+  </div>
+
+  <div id="tab-ssh" class="tab-content active">
+    <div class="deploy-card">
+      <div class="deploy-card-header">
+        <div class="deploy-num">1</div>
+        <div>
+          <div class="deploy-title">SSH into your VM, pull image, restart container <span class="badge badge-green">Most common</span></div>
+          <div class="deploy-subtitle">GitHub Actions cloud runner SSHes into your server and runs docker commands</div>
+        </div>
+      </div>
+      <p>The pipeline runner (a GitHub-hosted machine) connects to your server via SSH, pulls the freshly built image from the registry, stops the old container, and starts a new one. The deploy job is the full example shown above.</p>
+      <p><strong>What you need to set up:</strong></p>
+      <ul class="checklist">
+        <li>A server with Docker installed and SSH enabled</li>
+        <li>An SSH key pair generated on your local machine</li>
+        <li>The private key added to GitHub Secrets as <code>SSH_PRIVATE_KEY</code></li>
+        <li>The public key appended to <code>~/.ssh/authorized_keys</code> on your server</li>
+        <li>Server IP or hostname added as <code>SERVER_HOST</code> secret</li>
+        <li>Server login username added as <code>SERVER_USER</code> secret</li>
+      </ul>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-filename">generate SSH key — run locally once</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="y-comment"># Generate the key pair</span>
+ssh-keygen -t ed25519 -C "github-actions" -f ~/.ssh/github_actions
+
+<span class="y-comment"># Copy the PUBLIC key to your server (paste into authorized_keys)</span>
+ssh-copy-id -i ~/.ssh/github_actions.pub user@your-server-ip
+
+<span class="y-comment"># The PRIVATE key goes into GitHub Secrets</span>
+<span class="y-comment"># Settings → Secrets → New secret → name: SSH_PRIVATE_KEY</span>
+<span class="y-comment"># Value: paste the full output of:</span>
+cat ~/.ssh/github_actions</pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-runner" class="tab-content">
+    <div class="deploy-card">
+      <div class="deploy-card-header">
+        <div class="deploy-num">2</div>
+        <div>
+          <div class="deploy-title">Self-hosted runner directly on the server <span class="badge badge-blue">No SSH needed</span></div>
+          <div class="deploy-subtitle">Install the runner agent on your production server — it runs jobs locally</div>
+        </div>
+      </div>
+      <p>Instead of a cloud runner SSHing into your server, you install the GitHub Actions runner agent directly on your production (or staging) server. When the deploy job runs, it is already on the right machine. No SSH setup needed — it just runs <code>docker</code> commands locally.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-filename">deploy job on self-hosted runner</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="y-key">deploy</span>:
+  <span class="y-key">runs-on</span>: [<span class="y-val">self-hosted</span>, <span class="y-val">production</span>]  <span class="y-comment"># runs ON your server</span>
+  <span class="y-key">needs</span>: <span class="y-val">build</span>
+  <span class="y-key">steps</span>:
+    - <span class="y-key">name</span>: <span class="y-val">Deploy locally</span>
+      <span class="y-key">run</span>: |
+        <span class="y-comment"># These commands run DIRECTLY on your server</span>
+        docker pull ghcr.io/myorg/myapp:latest
+        docker stop myapp || true
+        docker rm myapp || true
+        docker run -d \
+          --name myapp \
+          -p 80:3000 \
+          --env-file /etc/myapp/.env \
+          --restart unless-stopped \
+          ghcr.io/myorg/myapp:latest</pre>
+      </div>
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <p>The runner user needs to be in the <code>docker</code> group on your server. Run: <code>sudo usermod -aG docker runner_user</code> and then log out and back in.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-compose" class="tab-content">
+    <div class="deploy-card">
+      <div class="deploy-card-header">
+        <div class="deploy-num">3</div>
+        <div>
+          <div class="deploy-title">Docker Compose — multi-container deploy <span class="badge badge-purple">Multi-service</span></div>
+          <div class="deploy-subtitle">App + database + Redis + nginx managed as one unit</div>
+        </div>
+      </div>
+      <p>When your app needs multiple services, define them all in <code>docker-compose.yml</code>. Your CI/CD job SSHes in and runs <code>docker compose up</code> — Compose handles pulling new images and restarting only the containers that changed.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-filename">docker-compose.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="y-key">services</span>:
+
+  <span class="y-key">app</span>:
+    <span class="y-key">image</span>: <span class="y-val">ghcr.io/myorg/myapp:latest</span>
+    <span class="y-key">ports</span>:
+      - <span class="y-str">"80:3000"</span>
+    <span class="y-key">env_file</span>: [<span class="y-str">.env</span>]
+    <span class="y-key">depends_on</span>: [<span class="y-val">db</span>, <span class="y-val">redis</span>]
+    <span class="y-key">restart</span>: <span class="y-val">unless-stopped</span>
+
+  <span class="y-key">db</span>:
+    <span class="y-key">image</span>: <span class="y-val">postgres:16-alpine</span>
+    <span class="y-key">volumes</span>: [<span class="y-str">pgdata:/var/lib/postgresql/data</span>]
+    <span class="y-key">env_file</span>: [<span class="y-str">.env</span>]
+    <span class="y-key">restart</span>: <span class="y-val">unless-stopped</span>
+
+  <span class="y-key">redis</span>:
+    <span class="y-key">image</span>: <span class="y-val">redis:7-alpine</span>
+    <span class="y-key">restart</span>: <span class="y-val">unless-stopped</span>
+
+<span class="y-key">volumes</span>:
+  <span class="y-key">pgdata</span>:  <span class="y-comment"># named volume — data survives container restarts</span></pre>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-filename">deploy step using Docker Compose</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre>- <span class="y-key">name</span>: <span class="y-val">Deploy with Compose</span>
+  <span class="y-action">uses</span>: <span class="y-val">appleboy/ssh-action@v1</span>
+  <span class="y-key">with</span>:
+    <span class="y-key">host</span>: <span class="y-secret">${{ secrets.SERVER_HOST }}</span>
+    <span class="y-key">username</span>: <span class="y-secret">${{ secrets.SERVER_USER }}</span>
+    <span class="y-key">key</span>: <span class="y-secret">${{ secrets.SSH_PRIVATE_KEY }}</span>
+    <span class="y-key">script</span>: |
+      cd /opt/myapp
+      docker compose pull               <span class="y-comment"># pull latest images</span>
+      docker compose up -d --remove-orphans  <span class="y-comment"># restart changed containers only</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-watchtower" class="tab-content">
+    <div class="deploy-card">
+      <div class="deploy-card-header">
+        <div class="deploy-num">4</div>
+        <div>
+          <div class="deploy-title">Watchtower — server auto-updates itself <span class="badge badge-orange">Hands-off</span></div>
+          <div class="deploy-subtitle">CI only pushes the image — server watches registry and redeploys automatically</div>
+        </div>
+      </div>
+      <p>Your CI job only pushes the image to the registry. On your server, Watchtower runs as a container and polls the registry every N seconds. When it sees a new <code>:latest</code>, it pulls and restarts your containers automatically. Your pipeline never needs to connect to your server at all.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-filename">start Watchtower on your server — once</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="y-comment"># Run Watchtower — polls every 60 seconds for new images</span>
+docker run -d \
+  --name watchtower \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e WATCHTOWER_POLL_INTERVAL=60 \
+  containrrr/watchtower
+
+<span class="y-comment"># Your CI workflow only needs the build job — no deploy job at all</span>
+<span class="y-comment"># Watchtower handles the rest automatically</span></pre>
+      </div>
+      <p style="font-size:13.5px; color:var(--muted)"><strong>When to use this:</strong> Personal projects, staging environments, or anywhere you want zero-touch deploys. The tradeoff is less control over exactly when updates happen. Not ideal for production systems where you want to control the deploy window precisely.</p>
+    </div>
+  </div>
+
+  <h2 id="common-errors">Common errors and exactly how to fix them</h2>
+
+  <table class="compare-table">
+    <thead><tr><th>Error</th><th>Cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>npm: command not found</td><td>Missing setup-node step</td><td>Add <code>uses: actions/setup-node@v4</code> before any npm commands</td></tr>
+      <tr><td>package.json not found</td><td>Missing checkout step</td><td>Add <code>uses: actions/checkout@v4</code> as first step</td></tr>
+      <tr><td>Secret not found</td><td>Typo in secret name or not added yet</td><td>Check Settings → Secrets. Names are case-sensitive. <code>MY_TOKEN</code> ≠ <code>my_token</code>.</td></tr>
+      <tr><td>yaml: did not find expected key</td><td>Indentation error in YAML</td><td>Use spaces only, never tabs. 2 spaces per indent level. Paste into yamllint.com to check.</td></tr>
+      <tr><td>Permission denied (publickey)</td><td>SSH key not configured correctly</td><td>Verify public key is in server's <code>authorized_keys</code>. Verify private key in secret is complete including header/footer lines.</td></tr>
+      <tr><td>Job was skipped</td><td>Upstream job in needs: failed</td><td>This is correct behavior. Fix the failing upstream job. The skipped job ran no steps.</td></tr>
+      <tr><td>403 Forbidden pushing image</td><td>GITHUB_TOKEN lacks write:packages permission</td><td>Add <code>permissions: packages: write</code> at job or workflow level</td></tr>
+      <tr><td>Cannot connect to Docker daemon</td><td>Docker not running on self-hosted runner</td><td>Run <code>sudo systemctl start docker</code>. Add runner user to docker group: <code>sudo usermod -aG docker username</code></td></tr>
+      <tr><td>Error: Process completed with exit code 1</td><td>A shell command returned non-zero</td><td>Look at the step output — GitHub shows the full command output. The actual error is there, not in the step title.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="mental-model">The mental model — write any workflow from scratch</h2>
+
+  <div class="section-intro">
+    <p>Stop memorizing syntax. Start thinking in questions. Answer these five questions in order and the workflow file writes itself.</p>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong>When should this run?</strong>
+      <p>That is your <code>on:</code> block. Push to main? PR opened? Manual trigger? Cron?</p>
+    </li>
+    <li>
+      <strong>What are the distinct stages of work?</strong>
+      <p>Those become your jobs. Lint, test, build, deploy are common. Each independent stage = its own job.</p>
+    </li>
+    <li>
+      <strong>What order must they run in?</strong>
+      <p>Add <code>needs:</code> between jobs that depend on each other. Everything else runs in parallel automatically.</p>
+    </li>
+    <li>
+      <strong>For each job: what commands need to run?</strong>
+      <p>Those are your steps. Shell commands use <code>run:</code>. Pre-built actions use <code>uses:</code>. Always start with checkout, then setup tools, then your commands.</p>
+    </li>
+    <li>
+      <strong>What values are sensitive or dynamic?</strong>
+      <p>Sensitive values (passwords, keys) go into secrets. Dynamic values (branch name, commit SHA) come from context expressions.</p>
+    </li>
+  </ol>
+
+  <div class="callout tip">
+    <span class="callout-icon">🚀</span>
+    <p><strong>Practice drill:</strong> Take any project you have locally. Answer those five questions out loud before writing a single character of YAML. Then write the file. The answers to the questions ARE the file — the YAML is just the notation for those answers.</p>
+  </div>
+
+  <h2 id="qa">Every remaining question — answered directly</h2>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">What is npm ci vs npm install? Why use ci in pipelines?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner"><code>npm install</code> can modify your lockfile if versions have drifted. In CI you never want that — you want exactly what is in <code>package-lock.json</code>. <code>npm ci</code> (clean install) deletes node_modules and reinstalls exactly what the lockfile says. It is also faster and fails loudly if the lockfile is out of sync with package.json. Always use <code>npm ci</code> in pipelines.</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">What does || true mean after a docker command?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner">In shell, <code>||</code> means "if the previous command fails, run what comes after". <code>true</code> is a command that always succeeds. So <code>docker stop myapp || true</code> means: "try to stop myapp, and if it fails because no container called myapp exists, pretend it succeeded." Without this, on first deploy there is nothing to stop, the command fails, and your pipeline halts. This is the correct pattern for "stop if running."</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">What is secrets.GITHUB_TOKEN? I never created it.</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner"><code>GITHUB_TOKEN</code> is created automatically by GitHub for every single workflow run. You did not create it and you do not manage it. It gives the workflow permission to interact with your repo — push packages to ghcr.io, create releases, comment on PRs. It expires when the run finishes. You can use it for registry authentication without any setup at all.</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">What does context: . mean in docker/build-push-action?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner">It tells Docker where the "build context" is — the directory it can access when building the image. <code>.</code> means the current directory, which is your repo root after checkout runs. If your Dockerfile is in a subdirectory, use <code>context: ./backend</code>. The Dockerfile itself is assumed to be in that directory unless you specify otherwise with <code>file: ./path/to/Dockerfile</code>.</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">Can I have multiple workflow YAML files? Do they interfere with each other?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner">Yes and they do not interfere. You can have as many .yml files in .github/workflows/ as you want. Each one runs independently based on its own triggers. Common setup: ci.yml for tests on every PR, release.yml for Docker builds on merge to main, nightly.yml for scheduled jobs. They are completely isolated pipelines that happen to live in the same folder.</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">What is --restart unless-stopped in docker run?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner">It tells Docker to automatically restart your container if it crashes or if the server reboots — unless you explicitly stopped it with <code>docker stop</code>. Without this, if your server restarts at 3am for an OS update, your app does not come back. Options: <code>no</code> (never restart), <code>on-failure</code> (only on crash), <code>always</code> (even after manual stop), <code>unless-stopped</code> (restart on everything except intentional stop). Use <code>unless-stopped</code> for production.</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">How do I test my workflow without pushing to main every time?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner">Three approaches: (1) Add <code>workflow_dispatch:</code> to your <code>on:</code> — this adds a "Run workflow" button in the GitHub Actions UI. (2) Change the trigger to push on your feature branch temporarily while building the workflow. (3) Use the <strong>act</strong> tool (github.com/nektos/act) which runs GitHub Actions locally using Docker. Act is the most powerful option for rapid iteration without burning CI minutes.</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">The pipeline is green but my app is still broken. Why?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner">A green pipeline only means your tests passed. The pipeline is only as reliable as your test suite. If you have no tests covering the broken behavior, the pipeline cannot see it. The solution is not more pipeline — it is better tests. Pipelines amplify your existing quality practices; they do not replace them. A CI pipeline with no meaningful tests is just an expensive green checkbox.</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">What is the difference between env: at the workflow, job, and step level?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner">Scope. <code>env:</code> at the top of the file (workflow level) is available to every job and every step. <code>env:</code> inside a job block is available to all steps in that job only. <code>env:</code> inside a step is available to that step only. Use the narrowest scope that works — do not set secrets at the workflow level when only one step needs them.</div></div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q" onclick="toggleQA(this)"><div class="qa-icon">?</div><div class="qa-question">Why ubuntu-latest specifically? Can I pin a version?</div><div class="qa-chevron">▶</div></div>
+    <div class="qa-a"><div class="qa-a-inner"><code>ubuntu-latest</code> always points to GitHub's current recommended Ubuntu. Fine for most projects. For pipelines where stability is critical, pin to <code>ubuntu-22.04</code> so a GitHub upgrade to "latest" cannot break your pipeline unexpectedly. Other options: <code>windows-latest</code>, <code>macos-latest</code>, <code>ubuntu-20.04</code>, <code>macos-13</code>. Cost note: macOS runners consume minutes 10x faster than Linux on GitHub-hosted runners.</div></div>
+  </div>
+
+  <div class="callout tip" style="margin-top: 2.5rem;">
+    <span class="callout-icon">🚀</span>
+    <p><strong>The only next step that matters:</strong> Create a new repo, put a simple app in it, and write the CI workflow from scratch using this page. The first time you see a green checkmark appear seconds after your push, every concept here becomes permanent. Reading about CI/CD is useful. Running your first working pipeline is transformative.</p>
+  </div>
+
+</main>
+</div>
+
+<script>
+function toggleQA(qEl) {
+  qEl.closest('.qa-card').classList.toggle('open');
+}
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.pill-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+const sections = document.querySelectorAll('h2[id]');
+const navLinks = document.querySelectorAll('nav a');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -75% 0px' });
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
